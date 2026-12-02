@@ -2,6 +2,8 @@
 
 一个只做一件事的小页面：**把 Bing 翻译的「英译中」页面直接嵌入进来**，不自研翻译能力。
 
+- 线上地址：<https://wkeeli.cn/translate/>（全站 SSO 保护）
+- 源码仓库：<https://github.com/wzqfwanj/en-zh-translator>
 - 页面外壳：Vue 3 + Vite，黑白极简灰调模板（来自 `开发约束/前端约束/组件_页面整体布局`）
 - 内容区：一个指向 `https://cn.bing.com/translator?from=en&to=zh-Hans` 的 `<iframe>`
 - 翻译、语言切换、朗读、短语本、翻译工具等全部功能由 Bing 页面自身提供
@@ -44,6 +46,7 @@ Bing 的翻译页没有设置 `X-Frame-Options`，CSP 里也没有 `frame-ancest
 
 - 线上地址：<https://wkeeli.cn/translate/>（走 wkeeli.cn 全站 SSO，未登录会跳到登录页，等价于账号密码访问）
 - 托管：阿里云公网机 Caddy，静态目录 `/opt/translate`
+- 已在服务列表 <https://wkeeli.cn/lst/> 的「应用」分组登记（名称「英译中」）
 - 路由与 CSP 片段：`deploy/Caddyfile.snippet`（插入 `wkeeli.cn { ... }` 块内，放在兜底 `reverse_proxy localhost:5000` 之前）
 - 全站 CSP 默认是 `frame-src 'self'`，会直接拦掉 Bing 的 iframe；`/translate/*` 单独覆盖了一条 CSP，把 `frame-src` 放开到 `https://cn.bing.com https://*.bing.com`。**这是上线后能否翻译的关键，改动 Caddy 时不要丢。**
 
