@@ -1,0 +1,20 @@
+# 部署片段：插入 aliyun 的 /etc/caddy/Caddyfile 中 `wkeeli.cn { ... }` 块内
+#
+# 1) 路由：放在兜底 `reverse_proxy localhost:5000` 之前
+#    （建议紧跟 /airplane 之类的静态站 handle_path 块）。
+# 2) CSP：全站 header 默认 `frame-src 'self'`，会挡住 Bing 的 iframe，
+#    所以要在全站 header 块之后再补一条 /translate/* 的 CSP 覆盖。
+#
+# 改完执行：
+#   caddy validate --config /etc/caddy/Caddyfile && systemctl reload caddy
+
+	# ===== 英译中（静态站点 /opt/translate，嵌入 Bing 翻译；访问受全站 SSO 保护）=====
+	redir /translate /translate/ 308
+	handle_path /translate/* {
+		root * /opt/translate
+		try_files {path} /index.html
+		file_server
+	}
+
+	# 放在全局 header {} 块之后：覆盖 /translate/ 的 CSP，允许嵌入 cn.bing.com
+	header /translate/* >Content-Security-Policy "default-src 'self'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline'; img-src 'self' data:; frame-src https://cn.bing.com https://*.bing.com; connect-src 'self'; base-uri 'self'; form-action 'self'"

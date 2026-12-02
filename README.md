@@ -40,6 +40,20 @@ Bing 的翻译页没有设置 `X-Frame-Options`，CSP 里也没有 `frame-ancest
 
 其余约束均遵守：单套灰色主题、无主题切换、无 UI 组件库 / CSS 框架 / CDN / 外链字体 / 外链图标、`<h1>` 与 `<title>` 为系统名、副标题说明用途、沿用 560px 断点、375px 宽度下无横向滚动。
 
+## 部署
+
+- 线上地址：<https://wkeeli.cn/translate/>（走 wkeeli.cn 全站 SSO，未登录会跳到登录页，等价于账号密码访问）
+- 托管：阿里云公网机 Caddy，静态目录 `/opt/translate`
+- 路由与 CSP 片段：`deploy/Caddyfile.snippet`（插入 `wkeeli.cn { ... }` 块内，放在兜底 `reverse_proxy localhost:5000` 之前）
+- 全站 CSP 默认是 `frame-src 'self'`，会直接拦掉 Bing 的 iframe；`/translate/*` 单独覆盖了一条 CSP，把 `frame-src` 放开到 `https://cn.bing.com https://*.bing.com`。**这是上线后能否翻译的关键，改动 Caddy 时不要丢。**
+
+更新线上文件：
+
+```bash
+npm run build
+scp -r dist/* aliyun:/opt/translate/
+```
+
 ## 已知限制
 
 - 必须联网，且依赖 Bing 站点可访问（国内网络下 `cn.bing.com` 可用）。
